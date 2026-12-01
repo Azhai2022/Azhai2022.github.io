@@ -127,12 +127,12 @@ body.site-skin .post-content.forum-stream-content {
   margin-top:18px; padding:5px 18px; color:var(--forum-ink); background:var(--forum-paper);
   border:1px solid #a9c6b8; border-radius:14px; box-shadow:3px 4px 0 #e2eadd;
 }
-body.site-skin .post-content.forum-stream-content > p.forum-stream-floor {
+body.site-skin .post-content.forum-stream-content p.forum-stream-floor {
   display:grid; grid-template-columns:27px minmax(0,1fr); column-gap:9px; row-gap:6px;
   margin:0; padding:14px 0; border:0; border-bottom:1px solid var(--forum-line);
   color:var(--forum-ink); line-height:1.65; text-indent:0!important; overflow-wrap:anywhere;
 }
-body.site-skin .post-content.forum-stream-content > p.forum-stream-floor:last-of-type { border-bottom:0; }
+body.site-skin .post-content.forum-stream-content p.forum-stream-floor:last-of-type { border-bottom:0; }
 body.site-skin .forum-floor-avatar {
   display:grid; grid-column:1; grid-row:1; place-items:center; width:27px; height:27px;
   border-radius:50%; color:var(--forum-ink); background:#f9df9a; font-size:17px; line-height:1;
@@ -154,7 +154,7 @@ body.site-skin .post-content.forum-stream-content .forum-floor-line > .inline-co
 body.site-skin .post-content.forum-stream-content .forum-floor-line > .inline-comment-btn.has-comments {
   color:#fff; background:#579082; border-color:#579082;
 }
-body.site-skin .post-content.forum-stream-content > p.forum-stream-notice {
+body.site-skin .post-content.forum-stream-content p.forum-stream-notice {
   margin:12px 0; padding:11px 13px; border:0; border-radius:6px; color:var(--forum-muted);
   background:#f0f5ee; font-size:13px; line-height:1.65; text-align:center; text-indent:0!important;
 }
@@ -291,7 +291,7 @@ body.site-skin.dm-dark header { background:var(--paper); }
   body.site-skin .post-info-first-line.has-update-content .post-info-date-row .post-date-item:last-child { margin-right:0; }
   body.site-skin .post-info-first-line.has-update-content .post-info-date-row { flex-wrap:nowrap; }
   body.site-skin .post-content.forum-stream-content { padding:3px 13px; }
-  body.site-skin .post-content.forum-stream-content > p.forum-stream-floor { column-gap:8px; padding:12px 0; }
+  body.site-skin .post-content.forum-stream-content p.forum-stream-floor { column-gap:8px; padding:12px 0; }
   body.site-skin .forum-floor-body { font-size:15px; line-height:1.75; }
   body.site-skin .post-info-second-line div { white-space:normal; }
   body.site-skin .fiction-meta-key { width:80px; font-size:13px; }
