@@ -1,4 +1,6 @@
-article.post(data-sticky= post.sticky ? 'true' : 'false')
+- const updateTimestamp = post.update_date ? new Date(post.update_date).getTime() : NaN
+- const updateVersion = Number.isFinite(updateTimestamp) ? String(updateTimestamp) : null
+article.post(data-sticky= post.sticky ? 'true' : 'false' data-post-path=url_for(post.path) data-update-version=updateVersion)
   //- bookmark restore banner 书签恢复提示条
   .bookmark-banner(id="bookmark-banner", style="display:none;")
     .bookmark-banner-content
@@ -16,15 +18,33 @@ article.post(data-sticky= post.sticky ? 'true' : 'false')
 
   //- article's info 文章相关信息
   .post-info
-    .post-info-first-line
-      //- published date, updated date 发布日期、更新日期
-      | !{ partial('_partial/post/date') }
+    - const articleUpdateContent = String(post.update_content || '').trim().slice(0, 1000)
+    if articleUpdateContent
+      .post-info-first-line.has-update-content
+        .post-info-date-row
+          //- published date, updated date 发布日期、更新日期
+          | !{ partial('_partial/post/date', {post: post, hide_update_content: true}) }
 
-      //- categories 分类
-      | !{ partial('_partial/post/post-categories') }
+          //- categories 分类
+          | !{ partial('_partial/post/post-categories') }
 
-      //- tags 标签
-      | !{ partial('_partial/post/post-tags') }
+          //- tags 标签
+          | !{ partial('_partial/post/post-tags') }
+
+        .post-info-update-row
+          span.post-update-content
+            i.icon.fa-solid.fa-book-open(title='更新至')
+            = '更新至：' + articleUpdateContent
+    else
+      .post-info-first-line
+        //- published date, updated date 发布日期、更新日期
+        | !{ partial('_partial/post/date') }
+
+        //- categories 分类
+        | !{ partial('_partial/post/post-categories') }
+
+        //- tags 标签
+        | !{ partial('_partial/post/post-tags') }
 
     .post-info-second-line
       //- copyright statement 版权声明

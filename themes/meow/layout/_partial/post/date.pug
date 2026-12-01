@@ -1,16 +1,27 @@
-.post-date
-  if is_home()
-    if post.update_date
-      i.icon.fa-regular.fa-calendar-check(title= __('datetime.updated'))
-      time.publish-time= '更新于：' + date(post.update_date)
+- const updateContent = String(post.update_content || '').trim().slice(0, 1000)
+.post-date(class=updateContent ? 'has-update-content' : null)
+  span.post-date-times
+    if is_home()
+      if post.update_date
+        span.post-date-item
+          i.icon.fa-regular.fa-calendar-check(title= __('datetime.updated'))
+          time.publish-time= '更新于：' + date(post.update_date)
+      else
+        span.post-date-item
+          i.icon.fa-regular.fa-calendar-plus(title= __('datetime.published'))
+          time.publish-time= date(post.date)
     else
-      i.icon.fa-regular.fa-calendar-plus(title= __('datetime.published'))
-      time.publish-time= date(post.date)
-  else
-    //- post's published date(formatted by config.date_format) 文章发表日期(显示格式由config.date_format配置)
-    i.icon.fa-regular.fa-calendar-plus(title= __('datetime.published'))
-    time.publish-time= date(post.date)
+      //- post's published date(formatted by config.date_format) 文章发表日期(显示格式由config.date_format配置)
+      span.post-date-item
+        i.icon.fa-regular.fa-calendar-plus(title= __('datetime.published'))
+        time.publish-time= date(post.date)
 
-    //- post's updated date 文章更新日期
-    i.icon.fa-regular.fa-calendar-check(title= __('datetime.updated'))
-    time.update-time= date(post.updated)
+      //- post's updated date 文章更新日期
+      span.post-date-item
+        i.icon.fa-regular.fa-calendar-check(title= __('datetime.updated'))
+        time.update-time= date(post.updated)
+
+  if updateContent && !hide_update_content
+    span.post-update-content
+      i.icon.fa-solid.fa-book-open(title='更新至')
+      = '更新至：' + updateContent

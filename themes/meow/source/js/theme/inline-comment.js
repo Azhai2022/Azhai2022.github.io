@@ -8,13 +8,15 @@
   const INLINE_COMMENT_INDEX_CACHE_PREFIX = 'inline_comment_index_v2_cache:';
   const INLINE_COMMENT_INDEX_CACHE_TTL = 24 * 60 * 60 * 1000;
   const INLINE_COMMENT_MANIFEST_CACHE_KEY = 'inline_comment_manifest_cache';
-  const INLINE_COMMENT_MANIFEST_CACHE_TTL = 60 * 60 * 1000;
+  const INLINE_COMMENT_MANIFEST_CACHE_TTL = 5 * 1000;
   const INLINE_COMMENT_COUNTS_FETCH_CONCURRENCY = 4;
   let activeButton = null;
   let activeReply = null;
   let commentCounts = {};
   let inlineCommentManifest = null;
   let inlineCommentManifestPromise = null;
+  let inlineCommentManifestFresh = false;
+  let inlineCommentManifestLoadedAt = 0;
   let inlineCommentCache = {
     path: '',
     counts: {},
@@ -436,6 +438,8 @@
     const cache = ensureInlineCommentCache();
     cache.loadedAt = 0;
     cache.loadingPromise = null;
+    cache.counts = {};
+    cache.commentsByIndex = {};
     try {
       localStorage.removeItem(getIndexCacheKey(cache.path));
     } catch (_) {
@@ -693,19 +697,17 @@
   }
 
   async function loadInlineCommentManifest(force = false) {
-    if (!force) {
-      const cachedManifest = readManifestCache();
-      if (cachedManifest) {
-        inlineCommentManifest = cachedManifest;
-        return cachedManifest;
-      }
-
-      if (inlineCommentManifest) return inlineCommentManifest;
-    }
+    if (
+      !force &&
+      inlineCommentManifestFresh &&
+      inlineCommentManifest &&
+      Date.now() - inlineCommentManifestLoadedAt < INLINE_COMMENT_MANIFEST_CACHE_TTL
+    ) return inlineCommentManifest;
 
     if (inlineCommentManifestPromise) return inlineCommentManifestPromise;
 
-    inlineCommentManifestPromise = fetch(getInlineCountsUrl(), { credentials: 'omit' })
+    inlineCommentManifestFresh = false;
+    inlineCommentManifestPromise = fetch(getInlineCountsUrl(), { credentials: 'omit', cache: 'no-store' })
       .then((response) => {
         if (!response.ok) {
           throw new Error(`Failed to fetch inline counts manifest: ${response.status}`);
@@ -714,6 +716,8 @@
       })
       .then((payload) => {
         inlineCommentManifest = payload && payload.counts ? payload.counts : {};
+        inlineCommentManifestFresh = true;
+        inlineCommentManifestLoadedAt = Date.now();
         storeManifestCache(inlineCommentManifest);
         return inlineCommentManifest;
       })
@@ -721,11 +725,13 @@
         const fallbackManifest = readManifestCache({ allowStale: true });
         if (fallbackManifest) {
           inlineCommentManifest = fallbackManifest;
+          inlineCommentManifestFresh = false;
           return inlineCommentManifest;
         }
 
         console.error('loadInlineCommentManifest error:', error);
         inlineCommentManifest = {};
+        inlineCommentManifestFresh = false;
         return inlineCommentManifest;
       })
       .finally(() => {
@@ -741,7 +747,7 @@
     url.searchParams.set('pageSize', String(PAGE_SIZE));
     url.searchParams.set('page', String(page));
 
-    const response = await fetch(url.toString(), { credentials: 'omit' });
+    const response = await fetch(url.toString(), { credentials: 'omit', cache: 'no-store' });
     if (!response.ok) {
       throw new Error(`Failed to fetch inline comments page ${page}.`);
     }
@@ -811,8 +817,25 @@
 
   async function fetchParagraphComments(paraIndex) {
     try {
+      const path = getCommentPath();
+      const manifest = await loadInlineCommentManifest(true);
+      if (inlineCommentManifestFresh) {
+        const latestCounts = normalizeCountMap(manifest[path]);
+        const cache = ensureInlineCommentCache();
+        const storedIndex = cache.loadedAt ? null : readStoredInlineIndex(path);
+        const currentCounts = cache.loadedAt ? cache.counts : storedIndex?.counts;
+
+        if (currentCounts && !sameCountMap(currentCounts, latestCounts)) {
+          invalidateInlineCommentCache();
+        }
+
+        commentCounts = latestCounts;
+        storeCounts(path, latestCounts);
+        updateDecoratedButtons();
+      }
+
       const cache = await loadInlineCommentIndex();
-      commentCounts = mergeCountMaps(commentCounts, cache.counts);
+      commentCounts = cache.counts;
       updateDecoratedButtons();
       return (cache.commentsByIndex[String(paraIndex)] || []).slice();
     } catch (e) {
@@ -852,34 +875,31 @@
       const indexes = getParagraphIndexes();
       if (!indexes.length) return {};
 
-      const stored = readStoredCounts(path);
+      const manifest = await loadInlineCommentManifest(force);
 
-      if (!force) {
-        const manifest = await loadInlineCommentManifest();
+      if (inlineCommentManifestFresh) {
         const manifestCounts = normalizeCountMap(manifest[path]);
-        const fastCounts = mergeCountMaps(manifestCounts, stored);
+        const storedIndex = readStoredInlineIndex(path);
+        const cache = ensureInlineCommentCache();
+        const currentCounts = cache.loadedAt ? cache.counts : storedIndex?.counts;
 
-        if (Object.keys(fastCounts).length) {
-          storeCounts(path, fastCounts);
-          return projectCountsForIndexes(fastCounts, indexes);
+        if (currentCounts && !sameCountMap(currentCounts, manifestCounts)) {
+          invalidateInlineCommentCache();
         }
 
-        if (stored && Object.keys(stored).length) {
-          refreshCountsFromIndexInBackground(path, stored);
-          return projectCountsForIndexes(stored, indexes);
-        }
+        storeCounts(path, manifestCounts);
+        return projectCountsForIndexes(manifestCounts, indexes);
+      }
 
-        const cache = await loadInlineCommentIndex();
-        const derivedCounts = mergeCountMaps(cache.counts, stored);
-        storeCounts(path, derivedCounts);
-        return projectCountsForIndexes(derivedCounts, indexes);
+      const stored = readStoredCounts(path);
+      if (stored && Object.keys(stored).length) {
+        refreshCountsFromIndexInBackground(path, stored);
+        return projectCountsForIndexes(stored, indexes);
       }
 
       const cache = await loadInlineCommentIndex(true);
-      const derivedCounts = mergeCountMaps(cache.counts, stored);
-      storeCounts(path, derivedCounts);
-
-      return projectCountsForIndexes(derivedCounts, indexes);
+      storeCounts(path, cache.counts);
+      return projectCountsForIndexes(cache.counts, indexes);
     } catch (e) {
       console.error('fetchCommentCounts error:', e);
       return {};

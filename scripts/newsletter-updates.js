@@ -17,6 +17,7 @@ hexo.extend.generator.register('newsletter-updates', function (locals) {
       url: `/${String(post.path || '').replace(/^\/+/, '')}`,
       date: toIsoDate(post.date),
       update_date: toIsoDate(post.update_date),
+      update_content: String(post.update_content || '').trim().slice(0, 1000),
     }))
     .filter((post) => post.title && post.url !== '/');
 

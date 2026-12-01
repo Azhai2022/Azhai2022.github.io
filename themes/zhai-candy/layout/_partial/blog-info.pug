@@ -1,0 +1,76 @@
+.blog-info
+  .intro-inner
+    .intro-identity
+      .identity-copy
+        .intro-kicker GCZ & HHL / SWEET STORIES
+        .blog-title
+          span= __('blog_info.title')
+        .blog-desc
+          | !{ __('blog_info.description') }
+        .blog-marquee
+          .blog-marquee-track
+            span 禁止传播此站网址，截图时请勿带网址
+      .intro-portrait(aria-hidden="true")
+        .blog-pic
+          img#blog-pic(src=url_for(theme.blog_pic) alt="")
+        .portrait-label
+          span GCZ
+          i.fa-solid.fa-heart
+          span HHL
+        i.fa-solid.fa-sun.portrait-sun
+        i.fa-solid.fa-star.portrait-star
+
+    .intro-tools
+      .sidebar-random
+        .random-header(onclick="toggleRandomMenu()" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleRandomMenu();}")
+          i.fa-solid.fa-shuffle
+          span 随机看一篇
+          i.fa-solid.fa-chevron-down.random-arrow
+        .random-menu
+          .random-option(onclick="randomPost('原著向')") 原著向
+          .random-option(onclick="randomPost('AU')") AU
+
+      .sidebar-panels
+        .sidebar-panel(data-panel="favorites")
+          .panel-header(role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}")
+            i.fa-solid.fa-heart
+            span 收藏
+            i.fa-solid.fa-chevron-down.panel-arrow
+          .favorite-list
+            .empty-msg 暂无收藏
+
+        .sidebar-panel(data-panel="last-read")
+          .panel-header(role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}")
+            i.fa-solid.fa-clock-rotate-left
+            span 上次读到
+            i.fa-solid.fa-chevron-down.panel-arrow
+          .last-read-list(id="last-read-list")
+            .empty-msg 暂无记录
+
+        if theme.newsletter && theme.newsletter.enable
+          .sidebar-panel.newsletter-panel
+            button.panel-header.newsletter-toggle(type="button" aria-expanded="false" aria-controls="newsletter-panel-content")
+              i.fa-regular.fa-envelope
+              span 订阅本站（接收新发布邮件提示）
+              i.fa-solid.fa-chevron-down.panel-arrow
+            .newsletter-panel-content(id="newsletter-panel-content")
+              p 新文章与章节更新会通过邮件通知你。
+              form#newsletter-form(action="#" data-api=theme.newsletter.server_url)
+                label(for="newsletter-email") 邮箱地址
+                .newsletter-fields
+                  input#newsletter-email(type="email" name="email" autocomplete="email" maxlength="254" placeholder="name@example.com" required)
+                  button(type="submit") 订阅
+                .newsletter-honeypot(aria-hidden="true")
+                  label(for="newsletter-website") Leave this field empty
+                  input#newsletter-website(type="text" name="website" tabindex="-1" autocomplete="off")
+                p#newsletter-status.newsletter-status(role="status" aria-live="polite")
+
+        .sidebar-panel.announcement-panel
+          .panel-header(data-static-panel="true")
+            i.fa-solid.fa-bullhorn
+            span 公告
+          .announcement-content
+            p.announcement-empty(hidden)
+            ol.announcement-list
+              li 换个主题换种心情，发现问题留言告诉斋
+              li 休养生息中，微博app已卸载，会使用网页版发布或回复，但不及时，有事请通过个人站和提问箱留言

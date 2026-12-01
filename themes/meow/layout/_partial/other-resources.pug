@@ -36,7 +36,7 @@ if is_post() && theme.tool_bar.setting_font_size
 | !{ js('js/theme/home-gate') }
 if is_post()
   | !{ js('js/theme/inline-note') }
-  script(src=url_for('/js/theme/inline-comment.js') + '?v=20261014-reply')
+  script(src=url_for('/js/theme/inline-comment.js') + '?v=20261021-comment-refresh')
 if ((is_post() && theme.comment.post_enable && (page.comments !== false)) || (page.layout == 'about' && theme.comment.about_enable))
   | !{ js('js/theme/waline-draft') }
   | !{ js('js/theme/comment-gate') }
@@ -53,6 +53,8 @@ if theme.reward.enable && is_post()
 
 //- bookmark/favorite function 收藏/书签功能
 | !{ js('js/theme/bookmark') }
+if is_home() || is_post()
+  script(src=url_for('/js/theme/post-updates.js') + '?v=20261113-date-order')
 
 //- search function 搜索功能
 if theme.search.enable

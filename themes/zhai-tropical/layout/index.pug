@@ -1,0 +1,15 @@
+.feed-heading
+  h2
+    i.fa-solid.fa-book-open(aria-hidden="true")
+    | 文章目录
+  .feed-total
+    span #{site.posts.length} 篇
+    a(href=url_for(config.archive_dir)) 全部归档
+      i.fa-solid.fa-arrow-up-right-from-square(aria-hidden="true")
+
+.index-posts
+  - for (const post of page.posts.toArray())
+    | !{ partial('_partial/article-index', {post: post}) }
+
+.pagination
+  | !{ partial('_partial/pagination', {page: page}) }

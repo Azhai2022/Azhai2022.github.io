@@ -63,7 +63,8 @@ prismjs:
 index_generator:
   path: ''
   per_page: 10
-  order_by: -date
+  # Prefer manual update_date, otherwise date (scripts/index-order.js).
+  order_by: -homepage_sort_date -date
 
 # Category & Tag
 default_category: uncategorized
@@ -97,7 +98,7 @@ ignore:
 # Extensions
 ## Plugins: https://hexo.io/plugins/
 ## Themes: https://hexo.io/themes/
-theme: meow
+theme: zhai-candy
 
 #repository: git@github.com:Azhai2022/Azhai2022.github.io.git
 # Deployment

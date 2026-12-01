@@ -1,4 +1,6 @@
-article.index-post-item
+- const updateTimestamp = post.update_date ? new Date(post.update_date).getTime() : NaN
+- const updateVersion = Number.isFinite(updateTimestamp) ? String(updateTimestamp) : null
+article.index-post-item(data-post-path=url_for(post.path) data-update-version=updateVersion)
   //- 文章标题
   .post-title-index
     h1
@@ -10,12 +12,8 @@ article.index-post-item
       .post-top
         | !{ markdown(__('article.top'))}
     
-    - const now = Date.now();
-    - const twoDays = 2 * 24 * 60 * 60 * 1000;
-    - const updateDate = page.update_date || post.update_date;
-    - const isUpdated = !post.sticky && updateDate && (now - new Date(updateDate).getTime()) < twoDays && (now - new Date(updateDate).getTime()) >= 0;
-    if isUpdated
-      .post-updated
+    if !post.sticky && updateVersion
+      .post-updated(hidden)
         | 有更新
 
   .post-head-info

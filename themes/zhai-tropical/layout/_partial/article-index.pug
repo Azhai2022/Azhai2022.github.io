@@ -1,0 +1,32 @@
+- const updateTimestamp = post.update_date ? new Date(post.update_date).getTime() : NaN
+- const updateVersion = Number.isFinite(updateTimestamp) ? String(updateTimestamp) : null
+article.index-post-item(data-post-path=url_for(post.path) data-update-version=updateVersion data-pinned=post.sticky ? 'true' : null)
+  .post-card-heading
+    .post-category-label
+      if post.tags && post.tags.length
+        = post.tags.toArray().map(tag => tag.name).slice(0, 2).join(' / ')
+      else
+        | 随笔
+    if post.sticky
+      .post-top
+        i.fa-solid.fa-thumbtack(aria-hidden="true")
+        span 置顶
+    if !post.sticky && updateVersion
+      .post-updated(hidden) 有更新
+  .post-title-index
+    h1
+      a(href=url_for(post.path))= post.title
+  .post-head-info
+    | !{ partial('_partial/post/date') }
+    | !{ partial('_partial/post/post-categories') }
+  .post-excerpt(excerpt-simplify=theme.excerpt_simplify.toString())
+    if post.excerpt
+      | !{ post.excerpt }
+    else if post.summary
+      | !{ markdown(post.summary) }
+  .post-card-footer
+    | !{ partial('_partial/post/post-tags') }
+    .read-more
+      a.read-more-link(href=url_for(post.path))
+        = __('article.read_more')
+        i.fa-solid.fa-arrow-right(aria-hidden="true")

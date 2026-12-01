@@ -9,11 +9,6 @@ const siteUrl = process.env.SITE_URL || 'https://gh99.azhai.space';
 const token = process.env.NEWSLETTER_ADMIN_TOKEN || '';
 const mode = process.argv[2];
 
-if (!token || token.length < 32) {
-  console.error('请先设置 NEWSLETTER_ADMIN_TOKEN（至少 32 个字符）。');
-  process.exit(1);
-}
-
 async function api(path, options = {}) {
   const response = await fetch(`${apiUrl}/api/newsletter/${path}`, {
     ...options,
@@ -42,6 +37,7 @@ function manifestSnapshot(manifest) {
     url: new URL(String(post.url || ''), siteUrl).pathname,
     date: new Date(post.date).toISOString(),
     update_date: post.update_date ? new Date(post.update_date).toISOString() : null,
+    update_content: String(post.update_content || '').trim().slice(0, 1000),
   }));
   posts.sort((left, right) => left.url < right.url ? -1 : left.url > right.url ? 1 : 0);
   return JSON.stringify(posts);
@@ -116,6 +112,9 @@ function displayChanges(changes) {
     const type = change.kind === 'updated' ? '章节更新' : '新文章';
     const date = (change.kind === 'updated' ? change.update_date : change.date).slice(0, 10);
     console.log(`- [${type}] ${change.title} (${date})`);
+    if (change.kind === 'updated' && change.update_content) {
+      console.log(`  更新内容：${change.update_content}`);
+    }
     console.log(`  ${new URL(change.url, siteUrl).toString()}`);
   }
 }
@@ -141,6 +140,10 @@ async function confirmSend() {
 }
 
 async function main() {
+  if (!token || token.length < 32) {
+    throw new Error('请先设置 NEWSLETTER_ADMIN_TOKEN（至少 32 个字符）。');
+  }
+
   if (mode === 'preflight') {
     await checkNewsletterApi();
     console.log('Newsletter 管理令牌检查通过。');
@@ -190,7 +193,11 @@ async function main() {
   await sendChanges(result.data);
 }
 
-main().catch((error) => {
-  console.error(error.message);
-  process.exitCode = 1;
-});
+module.exports = { manifestSnapshot };
+
+if (require.main === module) {
+  main().catch((error) => {
+    console.error(error.message);
+    process.exitCode = 1;
+  });
+}
