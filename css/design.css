@@ -134,8 +134,8 @@ body.site-skin .post-content.forum-stream-content p.forum-stream-floor {
 }
 body.site-skin .post-content.forum-stream-content p.forum-stream-floor:last-of-type { border-bottom:0; }
 body.site-skin .forum-floor-avatar {
-  display:grid; grid-column:1; grid-row:1; place-items:center; width:27px; height:27px;
-  border-radius:50%; color:var(--forum-ink); background:#f9df9a; font-size:17px; line-height:1;
+  grid-column:1; grid-row:1; width:27px; height:27px; border-radius:50%;
+  background: url('../images/forum-avatars.png') var(--forum-avatar-position, 0% 0%) / 1000% 200% no-repeat;
 }
 body.site-skin .forum-floor-label {
   grid-column:2; grid-row:1; align-self:center; color:#579082; font-size:12px; line-height:1.4; font-weight:700;
